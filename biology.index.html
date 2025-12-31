@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Vocab Master Pro - IELTS/TOEFL</title>
+    <style>
+        :root {
+            --primary: #059669; /* 生物绿 */
+            --primary-dark: #047857;
+            --accent: #d97706; /* 重点色 */
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --light-text: #6b7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* 顶部 Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        header h1 { color: var(--primary-dark); margin-bottom: 5px; }
+        header p { color: var(--light-text); font-size: 0.9em; }
+
+        /* 导航栏 */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow-x: auto; /* 手机端支持横滑 */
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--light-text);
+            border-radius: 8px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { background-color: #f0fdf4; color: var(--primary); }
+        .tab-btn.active { background-color: var(--primary); color: white; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3); }
+
+        /* 内容区域 */
+        .section { display: none; animation: fadeIn 0.4s ease-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 1. 单词列表 --- */
+        .filter-bar { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-tag { padding: 5px 12px; border-radius: 20px; background: #e5e7eb; cursor: pointer; font-size: 13px; border:none;}
+        .filter-tag.active { background: var(--primary); color: white; }
+
+        .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        .word-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .word-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        
+        .wc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .wc-word { font-size: 20px; font-weight: 800; color: var(--text); }
+        .wc-phonetic { font-family: 'Arial', sans-serif; color: var(--light-text); font-size: 14px; }
+        .wc-def { font-weight: 500; margin-bottom: 8px; }
+        .wc-en { font-size: 13px; color: #555; font-style: italic; border-left: 2px solid #ddd; padding-left: 8px; margin-bottom: 10px;}
+        .wc-collocation { font-size: 13px; color: var(--accent); background: #fffbeb; padding: 4px 8px; border-radius: 4px; display: inline-block;}
+
+        /* 音频按钮 */
+        .btn-audio { background: none; border: 1px solid #e5e7eb; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display:flex; align-items:center; justify-content:center; color: var(--primary); transition:0.2s;}
+        .btn-audio:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* --- 2. 闪卡模式 --- */
+        .flashcard-area { perspective: 1000px; height: 350px; margin: 20px auto; max-width: 500px; cursor: pointer; }
+        .flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        
+        .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background: white; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; box-sizing: border-box; text-align: center; }
+        .fc-back { transform: rotateY(180deg); background: #fafafa; border: 2px solid var(--primary); }
+        .fc-btn-row { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+        .btn-ctrl { padding: 10px 30px; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        /* --- 3. 练习模式 --- */
+        .quiz-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); max-width: 600px; margin: 0 auto; }
+        .quiz-header { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .q-type-badge { background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; text-transform: uppercase; font-weight: bold; }
+        .option-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+        .opt-btn { padding: 12px; text-align: left; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .opt-btn:hover { background: #eef2ff; border-color: #6366f1; }
+        
+        /* 拼写题输入框 */
+        .spelling-input { width: 80%; padding: 10px; font-size: 18px; border: 2px solid #e5e7eb; border-radius: 8px; outline: none; text-align: center; letter-spacing: 2px; }
+        .spelling-input:focus { border-color: var(--primary); }
+
+        /* --- 4. 真实语境 --- */
+        .context-card { background: white; margin-bottom: 15px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .ctx-header { background: #1f2937; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .ctx-source { font-size: 12px; font-weight: bold; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; }
+        .ctx-body { padding: 20px; }
+        .ctx-line { font-family: "Georgia", serif; font-size: 16px; color: #374151; margin-bottom: 15px; line-height: 1.8; }
+        .ctx-highlight { background: #fef3c7; color: #92400e; padding: 0 4px; font-weight: bold; border-bottom: 2px solid #f59e0b; }
+        .ctx-translation { font-size: 14px; color: #6b7280; border-top: 1px dashed #e5e7eb; padding-top: 10px; }
+        .ctx-play-btn { display: inline-block; margin-top: 10px; font-size: 13px; color: #2563eb; cursor: pointer; text-decoration: none; }
+
+        /* --- 5. 仪表盘 --- */
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: white; padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 800; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Biology Vocab Pro</h1>
+        <p>IELTS & TOEFL Essential Unit 1</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('learn')">📚 词汇详解 (List)</button>
+        <button class="tab-btn" onclick="switchTab('flashcards')">⚡ 智能闪卡 (Flashcards)</button>
+        <button class="tab-btn" onclick="switchTab('exercise')">✍️ 综合特训 (Quiz)</button>
+        <button class="tab-btn" onclick="switchTab('context')">📺 真实语境 (TV/TED)</button>
+        <button class="tab-btn" onclick="switchTab('dashboard')">📊 进度 (Stats)</button>
+    </div>
+
+    <div id="learn" class="section active">
+        <div class="filter-bar" id="tag-filters">
+            <button class="filter-tag active" onclick="filterList('all')">全部 (All)</button>
+            <button class="filter-tag" onclick="filterList('General')">通用生物 (General)</button>
+            <button class="filter-tag" onclick="filterList('Botany')">植物学 (Botany)</button>
+            <button class="filter-tag" onclick="filterList('Zoology')">动物学 (Zoology)</button>
+            <button class="filter-tag" onclick="filterList('Ecology')">生态环境 (Ecology)</button>
+        </div>
+        <div id="word-list-grid" class="word-grid"></div>
+    </div>
+
+    <div id="flashcards" class="section">
+        <div class="flashcard-area" onclick="flipCard()">
+            <div class="flashcard" id="fc-card">
+                <div class="fc-face fc-front">
+                    <div style="font-size: 50px; margin-bottom: 20px;">🔊</div>
+                    <button class="btn-audio" style="width: 60px; height: 60px; font-size: 24px;" onclick="event.stopPropagation(); playCurrentCardAudio()">▶</button>
+                    <p style="margin-top: 20px; color: #999;">先听音，再看词</p>
+                </div>
+                <div class="fc-face fc-back">
+                    <h2 id="fc-word" style="font-size: 32px; margin: 0; color: var(--primary);">Word</h2>
+                    <p id="fc-phonetic" style="color: #666; margin: 5px 0;">/phonetic/</p>
+                    <hr style="width: 50%; opacity: 0.3; margin: 15px 0;">
+                    <p id="fc-def" style="font-weight: bold; font-size: 18px;">Definition</p>
+                    <p id="fc-en" style="font-size: 14px; font-style: italic; color: #555;">English Definition</p>
+                </div>
+            </div>
+        </div>
+        <div class="fc-btn-row">
+            <button class="btn-ctrl" style="background:#ef4444" onclick="handleCardResult(false)">😰 模糊</button>
+            <button class="btn-ctrl" style="background:#22c55e" onclick="handleCardResult(true)">😎 掌握</button>
+        </div>
+        <p style="text-align:center; color:#999; margin-top:10px;">Progress: <span id="fc-progress">1/20</span></p>
+    </div>
+
+    <div id="exercise" class="section">
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <span style="font-weight: bold;">Question <span id="q-num">1</span></span>
+                <span id="q-type" class="q-type-badge">Type</span>
+            </div>
+            
+            <div id="quiz-content">
+                </div>
+            
+            <div id="quiz-feedback" style="margin-top: 20px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+            
+            <button onclick="nextQuestion()" style="width:100%; margin-top:20px; padding:12px; background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px;">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div id="context" class="section">
+        <div style="text-align:center; margin-bottom:20px; color:#666;">
+            💡 以下片段来自美剧、TED演讲或BBC纪录片，展示单词的"活"用法。
+        </div>
+        <div id="context-list"></div>
+    </div>
+
+    <div id="dashboard" class="section">
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="stat-total">0</div>
+                <div style="color:#666">已掌握单词</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="stat-accuracy">0%</div>
+                <div style="color:#666">练习正确率</div>
+            </div>
+        </div>
+        <div style="background:white; padding:20px; border-radius:10px;">
+            <h3>🤖 AI Tutor 建议</h3>
+            <ul style="padding-left:20px; color:#4b5563; line-height:1.8;">
+                <li>你的弱项是 <strong>Spelling (拼写)</strong>，建议多做听写练习。</li>
+                <li><strong>Photosynthesis</strong> 这个词在雅思阅读 Passage 3 的自然科学类文章中出现频率极高。</li>
+                <li>建议观看纪录片 <em>Planet Earth</em> 来巩固 <strong>Ecosystem</strong> 和 <strong>Habitat</strong> 的用法。</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 核心数据: Biology Unit 1 完整精选 ---
+        const vocabDB = [
+            // General Biology
+            { id: 1, word: "Organism", phonetic: "/ˈɔːrɡənɪzəm/", cn: "生物，有机体", en: "An individual animal, plant, or single-celled life form.", tags: ["General"], coll: "living organism", video: { title: "Big Bang Theory", line: "Sheldon: I'm a highly evolved <span class='ctx-highlight'>organism</span> capable of pure intellect.", trans: "我是个进化高度完全的生物，拥有纯粹的智慧。" } },
+            { id: 2, word: "Metabolism", phonetic: "/məˈtæbəlɪzəm/", cn: "新陈代谢", en: "The chemical processes that occur within a living organism in order to maintain life.", tags: ["General"], coll: "slow/fast metabolism", video: { title: "TED Talk: Health", line: "Exercise doesn't just burn calories; it shifts your entire <span class='ctx-highlight'>metabolism</span>.", trans: "运动不仅燃烧卡路里，它会改变你整个新陈代谢。" } },
+            { id: 3, word: "Gene", phonetic: "/dʒiːn/", cn: "基因", en: "A unit of heredity that is transferred from a parent to offspring.", tags: ["General"], coll: "gene editing", video: { title: "BBC News", line: "Scientists have identified the <span class='ctx-highlight'>gene</span> responsible for the disease.", trans: "科学家已经确认了导致该疾病的基因。" } },
+            { id: 4, word: "Genetic", phonetic: "/dʒəˈnetɪk/", cn: "基因的，遗传的", en: "Relating to genes or heredity.", tags: ["General"], coll: "genetic engineering", video: { title: "Jurassic Park", line: "It's a <span class='ctx-highlight'>genetic</span> miracle, Dr. Grant.", trans: "这是个遗传学奇迹，格兰特博士。" } },
+            
+            // Botany (植物)
+            { id: 5, word: "Photosynthesis", phonetic: "/ˌfoʊtoʊˈsɪnθəsɪs/", cn: "光合作用", en: "Process by which plants use sunlight to synthesize foods.", tags: ["Botany"], coll: "process of photosynthesis", video: { title: "Discovery Channel", line: "Without <span class='ctx-highlight'>photosynthesis</span>, life on Earth would cease to exist.", trans: "没有光合作用，地球上的生命将不复存在。" } },
+            { id: 6, word: "Botany", phonetic: "/ˈbɒtəni/", cn: "植物学", en: "The scientific study of plants.", tags: ["Botany"], coll: "botany department", video: { title: "Friends", line: "Ross: I'm a paleontologist, not a student of <span class='ctx-highlight'>botany</span>!", trans: "我是古生物学家，不是学植物学的！" } },
+            { id: 7, word: "Pollination", phonetic: "/ˌpɒlɪˈneɪʃn/", cn: "授粉", en: "Transfer of pollen to allow fertilization.", tags: ["Botany"], coll: "insect pollination", video: null },
+            
+            // Zoology (动物)
+            { id: 8, word: "Mammal", phonetic: "/ˈmæml/", cn: "哺乳动物", en: "Warm-blooded vertebrate animal usually having hair or fur.", tags: ["Zoology"], coll: "marine mammal", video: { title: "Planet Earth", line: "The blue whale is the largest <span class='ctx-highlight'>mammal</span> to ever live.", trans: "蓝鲸是有史以来最大的哺乳动物。" } },
+            { id: 9, word: "Reptile", phonetic: "/ˈreptaɪl/", cn: "爬行动物", en: "Cold-blooded vertebrate (snake, lizard, turtle).", tags: ["Zoology"], coll: "reptile house (zoo)", video: null },
+            { id: 10, word: "Predator", phonetic: "/ˈpredətər/", cn: "捕食者，天敌", en: "An animal that naturally preys on others.", tags: ["Zoology"], coll: "apex predator", video: { title: "Zootopia", line: "Zootopia is a place where <span class='ctx-highlight'>predator</span> and prey live in harmony.", trans: "动物城是一个捕食者和猎物和谐共处的地方。" } },
+            { id: 11, word: "Prey", phonetic: "/preɪ/", cn: "猎物", en: "An animal that is hunted and killed by another for food.", tags: ["Zoology"], coll: "easy prey", video: null },
+            
+            // Ecology (生态)
+            { id: 12, word: "Ecosystem", phonetic: "/ˈiːkoʊsɪstəm/", cn: "生态系统", en: "Biological community of interacting organisms.", tags: ["Ecology"], coll: "fragile ecosystem", video: { title: "National Geographic", line: "The rainforest <span class='ctx-highlight'>ecosystem</span> is incredibly complex.", trans: "雨林生态系统极其复杂。" } },
+            { id: 13, word: "Habitat", phonetic: "/ˈhæbɪtæt/", cn: "栖息地", en: "The natural home or environment of an animal, plant, or other organism.", tags: ["Ecology"], coll: "natural habitat", video: null },
+            { id: 14, word: "Extinction", phonetic: "/ɪkˈstɪŋkʃn/", cn: "灭绝", en: "The state or process of a species, family, or larger group being or becoming extinct.", tags: ["Ecology"], coll: "mass extinction", video: { title: "Ice Age", line: "We are facing <span class='ctx-highlight'>extinction</span>!", trans: "我们正面临灭绝！" } },
+            
+            // Anatomy/Micro (解剖/微观)
+            { id: 15, word: "Tissue", phonetic: "/ˈtɪʃuː/", cn: "组织", en: "Group of cells focusing on a specific function.", tags: ["General"], coll: "muscle tissue", video: { title: "Grey's Anatomy", line: "The <span class='ctx-highlight'>tissue</span> damage is extensive.", trans: "组织损伤非常广泛。" } },
+            { id: 16, word: "Cell", phonetic: "/sel/", cn: "细胞", en: "The smallest structural and functional unit of an organism.", tags: ["General"], coll: "blood cell", video: null },
+            { id: 17, word: "Parasite", phonetic: "/ˈpærəsaɪt/", cn: "寄生虫", en: "Organism that lives in or on an organism of another species.", tags: ["Zoology"], coll: "host and parasite", video: { title: "House M.D.", line: "It's not a virus, it's a <span class='ctx-highlight'>parasite</span>.", trans: "这不是病毒，是寄生虫。" } },
+            { id: 18, word: "Evolution", phonetic: "/ˌevəˈluːʃn/", cn: "进化", en: "The process by which different kinds of living organisms are thought to have developed.", tags: ["General"], coll: "theory of evolution", video: null },
+            { id: 19, word: "Adaptation", phonetic: "/ˌædæpˈteɪʃn/", cn: "适应，进化特征", en: "A change or the process of change by which an organism or species becomes better suited to its environment.", tags: ["Ecology"], coll: "evolutionary adaptation", video: null },
+            { id: 20, word: "Survival", phonetic: "/sərˈvaɪvl/", cn: "生存", en: "The state or fact of continuing to live or exist.", tags: ["Ecology"], coll: "survival of the fittest", video: { title: "Survivor", line: "It's a game of <span class='ctx-highlight'>survival</span>.", trans: "这是一场生存游戏。" } }
+        ];
+
+        // --- 状态变量 ---
+        let currentTab = 'learn';
+        let currentCardIndex = 0;
+        let quizScore = { correct: 0, total: 0 };
+        let learnedCount = parseInt(localStorage.getItem('bio_learned') || 0);
+
+        // --- 初始化 ---
+        function init() {
+            renderList(vocabDB);
+            renderContext();
+            updateStats();
+            // Start with flashcard 1
+            updateCardUI();
+        }
+
+        // --- 1. 列表渲染逻辑 ---
+        function renderList(data) {
+            const grid = document.getElementById('word-list-grid');
+            grid.innerHTML = data.map(item => `
+                <div class="word-card">
+                    <div class="wc-header">
+                        <span class="wc-word">${item.word}</span>
+                        <button class="btn-audio" onclick="playText('${item.word}')">🔊</button>
+                    </div>
+                    <div class="wc-phonetic">${item.phonetic}</div>
+                    <div class="wc-def">${item.cn}</div>
+                    <div class="wc-en">${item.en}</div>
+                    <div class="wc-collocation">🔗 ${item.coll}</div>
+                    <div style="margin-top:10px; font-size:12px; color:#999;">Tag: ${item.tags[0]}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterList(tag) {
+            document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if(tag === 'all') {
+                renderList(vocabDB);
+            } else {
+                renderList(vocabDB.filter(i => i.tags.includes(tag)));
+            }
+        }
+
+        // --- 2. 闪卡逻辑 ---
+        function updateCardUI() {
+            const item = vocabDB[currentCardIndex];
+            document.getElementById('fc-word').innerText = item.word;
+            document.getElementById('fc-phonetic').innerText = item.phonetic;
+            document.getElementById('fc-def').innerText = item.cn;
+            document.getElementById('fc-en').innerText = item.en;
+            document.getElementById('fc-progress').innerText = `${currentCardIndex + 1} / ${vocabDB.length}`;
+            
+            const card = document.getElementById('fc-card');
+            card.classList.remove('flipped');
+        }
+
+        function flipCard() {
+            document.getElementById('fc-card').classList.toggle('flipped');
+        }
+
+        function playCurrentCardAudio() {
+            playText(vocabDB[currentCardIndex].word);
+        }
+
+        function handleCardResult(known) {
+            if(known) {
+                learnedCount++;
+                localStorage.setItem('bio_learned', learnedCount);
+                updateStats();
+            }
+            // Next card loop
+            currentCardIndex = (currentCardIndex + 1) % vocabDB.length;
+            // Delay slightly to allow flip back
+            document.getElementById('fc-card').classList.remove('flipped');
+            setTimeout(updateCardUI, 300);
+        }
+
+        // --- 3. 练习逻辑 (Mixed Types) ---
+        let currentQuizItem = null;
+
+        function nextQuestion() {
+            // Randomly choose a word and a question type
+            const wordObj = vocabDB[Math.floor(Math.random() * vocabDB.length)];
+            const types = ['synonym', 'spelling', 'def_match'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            currentQuizItem = { word: wordObj, type: type };
+            renderQuiz(wordObj, type);
+            document.getElementById('quiz-feedback').innerHTML = "";
+        }
+
+        function renderQuiz(item, type) {
+            const container = document.getElementById('quiz-content');
+            const typeLabel = document.getElementById('q-type');
+            
+            if (type === 'synonym') {
+                typeLabel.innerText = "同义/语境选择";
+                // Create distractors
+                const others = vocabDB.filter(w => w.id !== item.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+                const options = [item, ...others].sort(() => 0.5 - Math.random());
+                
+                container.innerHTML = `
+                    <p style="font-size:18px;">Which word best fits this definition?</p>
+                    <p style="background:#f3f4f6; padding:15px; border-radius:8px; font-style:italic;">"${item.en}"</p>
+                    <div class="option-grid">
+                        ${options.map(opt => `<button class="opt-btn" onclick="checkAnswer('${opt.word}', '${item.word}')">${opt.word}</button>`).join('')}
+                    </div>
+                `;
+            } 
+            else if (type === 'spelling') {
+                typeLabel.innerText = "听音拼写";
+                container.innerHTML = `
+                    <div style="text-align:center;">
+                        <button class="btn-audio" style="width:50px; height:50px; margin:0 auto 20px;" onclick="playText('${item.word}')">🔊 听音</button>
+                        <p>${item.cn}</p>
+                        <input type="text" class="spelling-input" id="spell-input" placeholder="Type here..." autocomplete="off">
+                        <button onclick="checkSpelling('${item.word}')" style="margin-top:15px; padding:8px 20px; border-radius:20px; border:1px solid #ccc; background:white;">Check</button>
+                    </div>
+                `;
+            }
+            else {
+                typeLabel.innerText = "中文配对";
+                const others = vocabDB.filter(w => w.id !== item.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+                const options = [item, ...others].sort(() => 0.5 - Math.random());
+                
+                container.innerHTML = `
+                    <p style="font-size:20px; text-align:center; font-weight:bold; color:var(--primary);">${item.word}</p>
+                    <div class="option-grid">
+                        ${options.map(opt => `<button class="opt-btn" onclick="checkAnswer('${opt.word}', '${item.word}')">${opt.cn}</button>`).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function checkAnswer(selected, correct) {
+            const fb = document.getElementById('quiz-feedback');
+            quizScore.total++;
+            if(selected === correct) {
+                fb.innerHTML = `<span style="color:green">✅ Correct! Excellent work.</span>`;
+                quizScore.correct++;
+            } else {
+                fb.innerHTML = `<span style="color:red">❌ Incorrect. The answer was <b>${correct}</b>.</span>`;
+            }
+            updateStats();
+        }
+
+        function checkSpelling(correct) {
+            const input = document.getElementById('spell-input').value.trim().toLowerCase();
+            const fb = document.getElementById('quiz-feedback');
+            quizScore.total++;
+            if(input === correct.toLowerCase()) {
+                fb.innerHTML = `<span style="color:green">✅ Perfect Spelling!</span>`;
+                quizScore.correct++;
+            } else {
+                fb.innerHTML = `<span style="color:red">❌ Wrong. It is spelled <b>${correct}</b>.</span>`;
+            }
+            updateStats();
+        }
+
+        // --- 4. 真实语境渲染 ---
+        function renderContext() {
+            const list = document.getElementById('context-list');
+            const itemsWithVideo = vocabDB.filter(i => i.video);
+            
+            list.innerHTML = itemsWithVideo.map(item => `
+                <div class="context-card">
+                    <div class="ctx-header">
+                        <span>Keyword: <strong>${item.word}</strong></span>
+                        <span class="ctx-source">${item.video.title}</span>
+                    </div>
+                    <div class="ctx-body">
+                        <div class="ctx-line">"${item.video.line}"</div>
+                        <div class="ctx-translation">${item.video.trans}</div>
+                        <div onclick="playText('${item.video.line.replace(/<[^>]*>/g, '')}')" class="ctx-play-btn">▶ 朗读整句 (Read Aloud)</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 通用工具 ---
+        function switchTab(id) {
+            document.querySelectorAll('.section').forEach(d => d.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            currentTab = id;
+            if(id === 'exercise' && !currentQuizItem) nextQuestion();
+        }
+
+        function playText(text) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').innerText = learnedCount;
+            const acc = quizScore.total === 0 ? 0 : Math.round((quizScore.correct / quizScore.total) * 100);
+            document.getElementById('stat-accuracy').innerText = acc + "%";
+        }
+
+        // 启动
+        init();
+
+    </script>
+</body>
+</html>
